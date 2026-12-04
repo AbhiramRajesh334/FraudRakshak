@@ -1,42 +1,22 @@
 const EXAMPLES = [
     {
+        label: "Kannada Scam",
+        text: "ತುರ್ತು ಸೂಚನೆ! ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆಯನ್ನು ಇಂದು ನಿರ್ಬಂಧಿಸಲಾಗುತ್ತದೆ. ತಕ್ಷಣವೇ ನಿಮ್ಮ KYC ವಿವರಗಳನ್ನು ನವೀಕರಿಸಲು ಈ ಲಿಂಕ್ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ: http://fake-bank-verify.com. ನೀವು ವಿವರಗಳನ್ನು ನವೀಕರಿಸದಿದ್ದರೆ, ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆಯನ್ನು ಅಮಾನತುಗೊಳಿಸಲಾಗುತ್ತದೆ.",
+        lang: "Kannada"
+    },
+    {
         label: "English Scam",
-        text: "Congratulations! You won a cash reward of ₹15,499 from PhonePe. Claim your prize instantly at http://bit.ly/pay-upi-ref",
+        text: "URGENT! Your bank account will be blocked today. Verify your KYC immediately by clicking this link: http://fake-bank-verify.com. Failure to update will result in account suspension.",
         lang: "English"
     },
     {
-        label: "Hinglish Scam",
-        text: "Jaldi karein! Apna HDFC electricity bill 10 mins ke andar pay karein nahi to aaj raat light cut jayegi. Pay here: http://electricity-bill-pay.com",
-        lang: "Hinglish"
+        label: "Romanized Kannada Scam",
+        text: "Nimma bank account ivattu block agutte. KYC update madi, ee link click madi: http://fake-bank-verify.com. Illandre nimma account suspend agutte.",
+        lang: "Kannada"
     },
     {
-        label: "Tanglish Scam",
-        text: "Kadaisi warning! 30 mins kulla unga HDFC credit card block aayidum. Secure panna udanae click: https://kyc-update-verification.com/login",
-        lang: "Tanglish"
-    },
-    {
-        label: "Hindi Scam",
-        text: "बधाई हो! आपने PhonePe की तरफ से ₹15,499 का कैशबैक जीता है। अभी अपने बैंक में ट्रांसफर करें: http://bit.ly/pay-upi-ref",
-        lang: "Hindi"
-    },
-    {
-        label: "Tamil Scam",
-        text: "உடனே செலுத்துங்கள்! 10 minutesக்குள் உங்கள் HDFC மின்சார கட்டணத்தை செலுத்தவில்லை என்றால் மின்சாரம் துண்டிக்கப்படும். http://electricity-bill-pay.com",
-        lang: "Tamil"
-    },
-    {
-        label: "Tenglish Scam",
-        text: "Mee HDFC ATM card block chesaru safety reasons valla. Unblock cheyyataniki click cheyyandi: https://kyc-update-verification.com/login",
-        lang: "Tenglish"
-    },
-    {
-        label: "Bengali Scam",
-        text: "জরুরী! 10 minutes এর মধ্যে আপনার PNB বিদ্যুৎ বিল পরিশোধ করুন না হলে বিদ্যুৎ সংযোগ বিচ্ছিন্ন করা হবে। লিঙ্ক: http://electricity-bill-pay.com",
-        lang: "Bengali"
-    },
-    {
-        label: "Legit Bank SMS",
-        text: "Dear Customer, your SBI account XXXX4921 has been credited with ₹5,000 via UPI. Ref: 61092819028. - State Bank of India",
+        label: "Actual Bank Message",
+        text: "Dear Customer, your account ending in 4521 has been credited with Rs. 5,000 on 04-Dec-2026. Thank you for banking with us.",
         lang: "Legit"
     }
 ];
@@ -44,9 +24,35 @@ let currentMessageId = null;
 let tacticChartInstance = null;
 let langChartInstance = null;
 document.addEventListener("DOMContentLoaded", () => {
+    initializeTheme();
     populateExamples();
     fetchStatsAndRenderCharts();
 });
+function initializeTheme() {
+    const savedTheme = localStorage.getItem("scamshield-theme");
+    applyTheme(savedTheme === "light" ? "light" : "dark", false);
+}
+function toggleTheme() {
+    const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(nextTheme);
+}
+function applyTheme(theme, persist = true) {
+    document.documentElement.dataset.theme = theme;
+    if (persist) {
+        localStorage.setItem("scamshield-theme", theme);
+    }
+
+    const toggle = document.getElementById("theme-toggle");
+    const label = document.getElementById("theme-toggle-label");
+    if (toggle && label) {
+        toggle.setAttribute("aria-checked", String(theme === "dark"));
+        label.textContent = theme === "dark" ? "Dark mode" : "Light mode";
+    }
+    updateChartsForTheme();
+}
+function getThemeValue(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
 function populateExamples() {
     const container = document.getElementById("example-container");
     container.innerHTML = "";
@@ -315,8 +321,6 @@ async function fetchStatsAndRenderCharts() {
         document.getElementById("stat-total").textContent = stats.total_analyzed || 0;
         document.getElementById("stat-scams").textContent = (stats.label_distribution && stats.label_distribution.scam) || 0;
         document.getElementById("stat-legit").textContent = (stats.label_distribution && stats.label_distribution.legit) || 0;
-        document.getElementById("stat-feedback").textContent = stats.feedback_received || 0;
-        
         if (stats.source_distribution) {
             document.getElementById("stat-web").textContent = stats.source_distribution.web || 0;
             document.getElementById("stat-sms").textContent = stats.source_distribution.sms || 0;
@@ -325,8 +329,6 @@ async function fetchStatsAndRenderCharts() {
         renderTacticChart(stats.tactic_distribution || {});
         
         renderLanguageChart(stats.language_distribution || {});
-        
-        renderScriptBreakdown(stats.script_distribution || {});
     } catch (err) {
         console.error("Failed to load dashboard statistics:", err);
     }
@@ -366,12 +368,12 @@ function renderTacticChart(data) {
             },
             scales: {
                 x: {
-                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                    ticks: { color: '#9ca3af', precision: 0 }
+                    grid: { color: getThemeValue("--chart-grid-color") },
+                    ticks: { color: getThemeValue("--text-secondary"), precision: 0 }
                 },
                 y: {
                     grid: { display: false },
-                    ticks: { color: '#9ca3af', font: { family: 'Inter', size: 11 } }
+                    ticks: { color: getThemeValue("--text-secondary"), font: { family: 'Inter', size: 11 } }
                 }
             }
         }
@@ -391,11 +393,11 @@ function renderLanguageChart(data) {
     }
     
     const colors = [
-        '#00f2fe',  // Cyan
         '#3b82f6',  // Blue
+        '#06b6d4',  // Cyan
         '#10b981',  // Green
         '#f59e0b',  // Amber
-        '#ec4899'   // Pink
+        '#8b5cf6'   // Violet
     ];
     
     langChartInstance = new Chart(ctx, {
@@ -405,7 +407,7 @@ function renderLanguageChart(data) {
             datasets: [{
                 data: displayCounts,
                 backgroundColor: colors.slice(0, displayLabels.length),
-                borderColor: '#070b13',
+                borderColor: getThemeValue("--bg-main"),
                 borderWidth: 2
             }]
         },
@@ -416,7 +418,7 @@ function renderLanguageChart(data) {
                 legend: {
                     position: 'right',
                     labels: {
-                        color: '#9ca3af',
+                        color: getThemeValue("--text-secondary"),
                         font: { family: 'Inter', size: 11 }
                     }
                 }
@@ -425,40 +427,20 @@ function renderLanguageChart(data) {
         }
     });
 }
-function renderScriptBreakdown(data) {
-    const bar = document.getElementById("script-breakdown-bar");
-    const labelContainer = document.getElementById("script-labels");
-    
-    bar.innerHTML = "";
-    labelContainer.innerHTML = "";
-    
-    const total = Object.values(data).reduce((a, b) => a + b, 0);
-    
-    const categories = [
-        { key: "Native", class: "native", color: "#00f2fe" },
-        { key: "Romanized", class: "romanized", color: "#3b82f6" },
-        { key: "Latin", class: "latin", color: "#6b7280" }
-    ];
-    
-    categories.forEach(cat => {
-        const count = data[cat.key] || 0;
-        const pct = total > 0 ? (count / total) * 100 : 0;
-        
-        if (pct > 0 || (total === 0 && cat.key === "Latin")) {
-            const displayPct = total === 0 ? 100 : pct;
-            const segment = document.createElement("div");
-            segment.className = `script-bar-segment ${cat.class}`;
-            segment.style.width = `${displayPct}%`;
-            segment.title = `${cat.key}: ${total === 0 ? 0 : count} messages (${Math.round(displayPct)}%)`;
-            bar.appendChild(segment);
-        }
-        
-        const labelItem = document.createElement("div");
-        labelItem.className = "script-label-item";
-        labelItem.innerHTML = `
-            <div class="script-color-box ${cat.class}"></div>
-            <span>${cat.key}: ${total === 0 ? 0 : count} (${total === 0 ? 0 : Math.round(pct)}%)</span>
-        `;
-        labelContainer.appendChild(labelItem);
-    });
+function updateChartsForTheme() {
+    const textColor = getThemeValue("--text-secondary");
+    const gridColor = getThemeValue("--chart-grid-color");
+    const backgroundColor = getThemeValue("--bg-main");
+
+    if (tacticChartInstance) {
+        tacticChartInstance.options.scales.x.grid.color = gridColor;
+        tacticChartInstance.options.scales.x.ticks.color = textColor;
+        tacticChartInstance.options.scales.y.ticks.color = textColor;
+        tacticChartInstance.update();
+    }
+    if (langChartInstance) {
+        langChartInstance.options.plugins.legend.labels.color = textColor;
+        langChartInstance.data.datasets[0].borderColor = backgroundColor;
+        langChartInstance.update();
+    }
 }

@@ -1,6 +1,6 @@
 {
   "bengali_sms_smishing": {
-    "downloaded_at": "2026-09-29T11:26:36.048949+00:00",
+    "downloaded_at": "2026-12-04T12:43:44.984793+00:00",
     "files": {
       "test-00000-of-00001.parquet": {
         "sha256": "2719d61aaf82b4b38e256e7e0d5ecee4a19588a7f522b863c713a435d0dffa31"
@@ -18,7 +18,7 @@
     "url": "https://huggingface.co/datasets/shariul-islam/bengali-sms-smishing-dataset/resolve/main/data/{split}-00000-of-00001.parquet"
   },
   "indian_scam_sms_synthetic": {
-    "downloaded_at": "2026-09-29T11:26:31.214544+00:00",
+    "downloaded_at": "2026-12-04T12:43:39.746215+00:00",
     "files": {
       "synthetic_audited.csv": {
         "sha256": "45bde5f156a1a42698bab209e32bcd41b3639013d772f644cc3208ed39fb61e2"
@@ -30,7 +30,7 @@
     "url": "https://huggingface.co/datasets/Ridham115/indian-scam-sms-synthetic-audited/resolve/main/data/synthetic_audited.csv"
   },
   "uci_sms_spam": {
-    "downloaded_at": "2026-09-29T11:26:30.765879+00:00",
+    "downloaded_at": "2026-12-04T12:43:38.571641+00:00",
     "files": {
       "SMSSpamCollection": {
         "sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d"
